@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Isogloss</title>
+<meta name="claude:search" content="A living dialect atlas of an invented island. One village lands with one language; over 2,400 years it splits into many. Pick a word and scrub the centuries, click a village to hear it and trace every sound change, read a folk tale in each village&#39;s own language and script, build sentences, watch letters grow from pictures, hear a lullaby lose its rhymes, follow a second people who land with an unrelated language, or rebuild a lost word. A coloured, zoomable map on a teal sea. Language evolution simulator, conlang and linguistics toy.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="mapside" aria-label="Map">
+    <header>
+      <h1>Isogloss</h1>
+      <p>One village lands on an empty island, and its language comes apart. Then strangers arrive with another.</p>
+    </header>
+    <div id="ask">
+      <label for="concept">How they say</label>
+      <select id="concept"></select>
+    </div>
+    <div id="stage"><canvas id="map" tabindex="0" aria-label="Map of the island. Click a village, or choose one from the list in the panel."></canvas><div id="zoom"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button></div><p id="hint" role="status"></p></div>
+    <div id="time">
+      <button id="play" type="button">Play</button>
+      <div id="when"><output id="year" for="when-range"></output><span id="count"></span></div>
+      <div id="track"><div id="bars" aria-hidden="true"></div><input id="when-range" type="range" min="0" max="96" step="1" aria-label="Year"></div>
+    </div>
+    <div id="options">
+      <fieldset><legend>Borders</legend>
+        <label><input type="radio" name="mode" id="mode-all" value="all" checked><span>Whole language</span></label>
+        <label><input type="radio" name="mode" id="mode-word" value="word"><span>This word</span></label>
+      </fieldset>
+      <fieldset><legend>Labels</legend>
+        <label><input type="radio" name="labels" id="label-word" value="word" checked><span>Words</span></label>
+        <label><input type="radio" name="labels" id="label-place" value="place"><span>Names</span></label>
+        <label><input type="radio" name="labels" id="label-script" value="script"><span>Writing</span></label>
+      </fieldset>
+      <form id="seedform"><label for="seed">Island</label><input id="seed" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"><button type="submit">Go</button><button type="button" id="another">New island</button></form>
+    </div>
+  </section>
+  <aside aria-label="Details">
+    <nav role="tablist" aria-label="Views">
+      <button role="tab" id="tab-word" aria-controls="panel" type="button">Word</button>
+      <button role="tab" id="tab-tale" aria-controls="panel" type="button">Tale</button>
+      <button role="tab" id="tab-song" aria-controls="panel" type="button">Song</button>
+      <button role="tab" id="tab-grammar" aria-controls="panel" type="button">Grammar</button>
+      <button role="tab" id="tab-writing" aria-controls="panel" type="button">Writing</button>
+      <button role="tab" id="tab-langs" aria-controls="panel" type="button">Languages</button>
+      <button role="tab" id="tab-events" aria-controls="panel" type="button">Events</button>
+      <button role="tab" id="tab-puzzle" aria-controls="panel" type="button">Puzzle</button>
+    </nav>
+    <div id="panel" role="tabpanel" tabindex="-1"></div>
+  </aside>
+</main>
+<script src="sounds.js"></script>
+<script src="world.js"></script>
+<script src="script.js"></script>
+<script src="speech.js"></script>
+<script src="song.js"></script>
+<script src="voice.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
