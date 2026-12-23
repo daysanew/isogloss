@@ -2,6 +2,8 @@
 
 One village lands on an empty island with one language. Over 2,400 years it spreads, drifts and splits into many. Partway through, strangers arrive with another language entirely.
 
+**[Play it in your browser](https://daysanew.github.io/isogloss/)**
+
 Everything is invented and simulated in the browser. Each island number grows its own land, words and history, and the same number always gives the same island.
 
 An *isogloss* is the line a linguist draws on a map between people who say a word one way and people who say it another.
