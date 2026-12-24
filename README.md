@@ -19,6 +19,18 @@ An *isogloss* is the line a linguist draws on a map between people who say a wor
 - **Events:** browse what happened, and watch a change spread.
 - **Puzzle:** rebuild a word of the first language from its descendants.
 
+## The Dig
+
+**[Play The Dig](https://daysanew.github.io/isogloss/dig.html)**
+
+The same island, long after everyone has left. You dig up jars, carvings, sailors' notes and gate stones, and use them to read three dead languages:
+
+1. **A tale.** You know what each find means as a whole, but never which word is which.
+2. **A song**, in a related language, where some words sound like ones you know.
+3. **The strangers' tale**, in a language related to nothing. It tells the same story, so the first tale is your way in.
+
+Pencil in guesses. When three are right together, they turn to ink. Every island number is its own mystery, and `test-dig.js` checks that each one can be worked out from its finds without guessing. Progress is saved in your browser.
+
 ## Run it
 
 There is nothing to build or install. Serve the folder and open it in a browser:
@@ -40,7 +52,9 @@ Then go to http://localhost:8079. The fonts come from Google Fonts, and everythi
 | `song.js` | The lullaby and its rhymes |
 | `voice.js` | A small speech and singing synthesiser |
 | `map.js` | Drawing the map |
-| `app.js` | The page |
+| `app.js` | The main page |
+| `dig.js` | Burying an island, and checking that it can be read again |
+| `digpage.js` | The Dig's page |
 
 The sound changes are modelled on ones from real languages, and the page names an example for each. The island's history is a toy, not a research model.
 
@@ -53,6 +67,7 @@ node test.js 1 2 3
 node test-grammar.js 1 2 3
 node test-peoples.js 1 2 3
 node test-script.js 8
+node test-dig.js 1 2 3
 node test-voice.js
 ```
 

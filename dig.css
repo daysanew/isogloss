@@ -1,0 +1,58 @@
+/* The Dig: a map to dig on, and a desk to work at. Colours and type come from style.css. */
+.dig { --pencil: light-dark(#5d6b70, #a9babd) }
+#site { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); height: 100% }
+#field { background: var(--sea); color: var(--onsea); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; padding: 18px 24px 12px; min-height: 0 }
+#parts { display: flex; flex-wrap: wrap; gap: 8px }
+#parts button { min-height: 44px; padding: 4px 16px; border-radius: 22px; border: 1.5px solid var(--onsea2); line-height: 1.15; text-align: left }
+#parts button[aria-current=true] { background: var(--onsea); color: var(--sea); border-color: var(--onsea); font-weight: 700 } #parts button:disabled { opacity: .5; cursor: default }
+#ground { position: relative; min-height: 0 } #ground #map { cursor: default }
+.mark { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50% }
+.mark i { width: 24px; height: 24px; border-radius: 50%; background: var(--hot); color: var(--onhot); border: 2px solid var(--panel); font: 700 15px/20px var(--ui); text-align: center }
+.mark.new i { animation: call 2.4s ease-out infinite } .mark.dug i { background: var(--panel); color: var(--ink); border-color: var(--ink) } .mark:hover i { transform: scale(1.15) }
+@keyframes call { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hot) 70%, transparent) } 70%, 100% { box-shadow: 0 0 0 14px transparent } }
+#foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px } #foot #seedform { margin: 0 } #foot a { color: var(--onsea); display: inline-flex; align-items: center; min-height: 44px; margin-left: auto }
+
+#desk { background: var(--panel); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0 }
+#desk nav { display: flex; padding: 0 16px } #desk nav button { flex: 1 } #desk nav small { font-size: 15px; font-weight: 400; color: var(--soft) }
+#page { background: none; border-radius: 0; margin: 0; padding: 20px 24px 40px; overflow-y: auto; outline: 0; overflow-wrap: anywhere }
+.lead { max-width: 62ch } .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 18px }
+
+/* finds: what they are made of is the only decoration */
+#finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px }
+.find { --mat: #cfc6b2; --cut: #2b2a24; --dim: #4d4a3f; background: var(--mat); color: var(--cut); padding: 12px 14px 14px; border-radius: 6px }
+.find.jar { --mat: #b8643c; --cut: #1d0f08; --dim: #2c170d; border-radius: 14px 14px 34px 34px; padding-bottom: 22px } .find.tile { --mat: #dfd3b4; --cut: #2a2313; --dim: #554a31 } .find.charm { --mat: #ece6d6; --cut: #2b2718; --dim: #5a543f; border-radius: 30px }
+.find.tally, .find.slab { --mat: #3c474d; --cut: #f1f4f3; --dim: #cbd4d5 } .find.note { --mat: #f3ecd2; --cut: #26302f; --dim: #565d51; border-radius: 1px }
+.find header { display: flex; justify-content: space-between; gap: 10px; color: var(--dim); font-size: 16px } .find .said { line-height: 1.3; margin-top: 8px; font-size: 18px }
+.find.fresh { animation: unearth .9s ease-out } @keyframes unearth { from { filter: brightness(.35) sepia(.8); transform: translateY(12px); clip-path: inset(0 0 85% 0) } to { filter: none; transform: none; clip-path: inset(-4px) } }
+.pics { display: flex; align-items: flex-end; gap: 10px; min-height: 40px; margin-top: 8px } .pics:empty { display: none } .pics svg { overflow: visible; flex: none }
+
+.text { display: flex; flex-wrap: wrap; gap: 6px 4px; margin-top: 8px } .text.rtl, .text.down { flex-direction: row-reverse }
+.tok { display: grid; justify-items: center; grid-template-rows: 1fr auto auto; gap: 4px; min-width: 44px; min-height: 44px; padding: 6px 7px 4px; border-radius: 6px; line-height: 1.15; max-width: 100% } .tok svg { display: block; align-self: start; max-width: 100%; overflow: visible } .tok:hover { background: color-mix(in srgb, currentColor 12%, transparent) }
+.tok.sel { box-shadow: 0 0 0 2.5px currentColor } .tok .snd { font: 16px/1.15 var(--word) } .tok .mean { font-size: 16px; min-height: 19px } .tok .mean.ink { font-weight: 700 } .tok .mean.pen { font-style: italic } .tok .mean.none::before { content: ''; display: block; width: 26px; margin-top: 12px; border-bottom: 1.5px dotted currentColor }
+.tok.lit { background: var(--hot); color: var(--onhot) }
+
+/* gate stones and the chart */
+.stone { display: block; width: 100%; background: #57646a; color: #fff; border-radius: 12px 12px 3px 3px; padding: 10px 14px 12px; text-align: left; margin-bottom: 10px } .stone[aria-pressed=true] { outline: 3px solid var(--hot); outline-offset: 2px }
+.stone.set { background: #35474c } .stone .glyphs { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px } .stone.rtl .glyphs { flex-direction: row-reverse; justify-content: flex-end } .stone .glyphs span { display: grid; justify-items: center; gap: 6px; font: 19px/1.1 var(--word); min-width: 26px; align-content: space-between } .stone .glyphs b { font-weight: 700 } .stone .glyphs em { opacity: .9 }
+#stonework { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 230px); gap: 24px; align-items: start } #chart { position: sticky; top: 0 }
+.name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 6px; margin-top: 6px; text-align: left; font: 21px/1.2 var(--word) } .name small { font: 15px var(--ui); color: var(--soft); white-space: nowrap } .name:hover:not(:disabled) { border-color: var(--hot) } .name.used { background: var(--wash) } .name:disabled { cursor: default; background: var(--wash); color: var(--soft) }
+.dig .abc em { color: var(--pencil) } .dig .abc { margin-bottom: 4px }
+
+#words { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 14px } #words .tok { border: 1px solid var(--line); padding: 10px 6px 8px }
+
+#card { border-top: 3px solid var(--hot); background: var(--panel); padding: 14px 24px 18px; max-height: 48vh; overflow-y: auto }
+#card .top { display: flex; align-items: flex-start; gap: 18px } #card .top > div { flex: 1 } #card .top svg { flex: none; max-width: 42%; max-height: 120px } #card .shut { flex: none; width: 44px; height: 44px; font-size: 26px; line-height: 1 }
+#card h2 em { color: var(--pencil) } #card p { margin-top: 4px; max-width: 62ch } #card .link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 30px; padding: 0 2px }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px } .pick button { min-height: 44px; min-width: 44px; padding: 4px 13px; border: 1.5px solid var(--line); border-radius: 22px } .pick button:hover { border-color: var(--ink) } .pick button.was { color: var(--soft); background: var(--wash) } .pick button[aria-pressed=true] { background: var(--ink); color: var(--panel); border-color: var(--ink) }
+
+.goal { border-bottom: 1px solid var(--line); padding: 14px 0 } .goal .en { font: 20px/1.35 var(--word); margin: 8px 0 } .goal .en:empty { display: none } .done a { color: inherit; font-weight: 700 }
+.done { background: var(--wash); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 12px 20px; border-radius: 10px; max-width: min(92vw, 560px); width: max-content; z-index: 6; line-height: 1.35; pointer-events: none } #toast:empty { display: none }
+
+@media (min-width: 1081px) { #toast { left: 22vw; max-width: 40vw; bottom: 76px } }
+@media (max-width: 1080px) {
+  #site { display: block; height: auto } #field { padding: 16px 16px 8px; display: block } #parts { margin: 12px 0 } #ground { height: calc((100vw - 32px) * .8); max-height: 66vh } #desk { display: block; min-height: 70vh }
+  #desk nav { padding: 0 4px } #page { padding: 18px 16px 56px; overflow: visible } #card { position: fixed; inset: auto 0 0; z-index: 4; padding: 12px 16px 16px; max-height: 56vh } .carded #page { padding-bottom: 58vh } .carded #toast { bottom: auto; top: 12px }
+}
+@media (max-width: 560px) { #stonework { grid-template-columns: minmax(0, 1fr); gap: 12px } #chart { position: static } #names { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px } #desk nav button { font-size: 16px } #desk nav small { display: block; line-height: 1 } }
+@media (prefers-reduced-motion: reduce) { .mark.new i, .find.fresh { animation: none } }

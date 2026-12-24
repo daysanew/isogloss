@@ -103,7 +103,10 @@ const Script = (() => {
   // ---------- reading it back ----------
   const upto = (a, g) => { let x = null; for (const y of a || []) { if (y.g > g) break; x = y; } return x; };
   const writes = (w, v, g) => upto(w.wr.ep[v], g);
-  const penAt = (w, v, g) => upto(w.wr.pen[v], g) || PEN0;
+  // Nobody turns their writing round overnight. For a hundred years after a change both ways are in use, and the old one leads for the first half.
+  const TURN = 4;
+  function turning(w, v, g) { let was = null, now = null, at = -99; for (const p of w.wr.pen[v]) { if (p.g > g) break; if (now && p.dir !== now) { was = now; at = p.g; } now = p.dir; } return was && was !== now && g - at < TURN ? { was, now, at, share: (g - at + .6) / TURN } : null; }
+  const penAt = (w, v, g) => { const p = upto(w.wr.pen[v], g) || PEN0, t = turning(w, v, g); return t && t.share < .5 ? { ...p, dir: t.was } : p; };
   const glyph = (w, v, l, g) => upto(w.wr.gl[v][l], g) || { st: w.wr.letters[l].st, g: w.wr.letters[l].g };
   function sound(w, f, s) { // write down what is heard, with the letters there are
     const L = w.wr.letters.filter(l => l.s === s), pickL = p => { let b = null, d = 9; for (const l of L) if (S.isV(l.p) === S.isV(p)) { const q = S.segDist(l.p, p); if (q < d) { d = q; b = l.id; } } return b; }, out = [];
@@ -137,7 +140,7 @@ const Script = (() => {
     for (const g of list) { const w = W(g); d += down ? ink(g, pen, k, (wmax - w) / 2, at) : ink(g, pen, k, at, 0); at += (down ? 10 * k + 1.8 * k : w + gap); wide = Math.max(wide, w); }
     const lean = pen.slant * 10 * k; return down ? { d, w: wide + lean, h: Math.max(1, at - 1.8 * k), lw: pen.w * k } : { d, w: Math.max(1, at - gap) + lean, h: size, lw: pen.w * k };
   }
-  const written = (w, v, c, g, size) => { const s = spell(w, v, c, g); return s && word(s.ids.map(l => glyph(w, v, l, g).st), penAt(w, v, g), size); };
-  return { add, writes, penAt, glyph, spell, word, written, PICS, HANDS, PEN0, cost, fit, unlike };
+  const written = (w, v, c, g, size, pen = penAt(w, v, g)) => { const s = spell(w, v, c, g); return s && word(s.ids.map(l => glyph(w, v, l, g).st), pen, size); };
+  return { add, writes, turning, penAt, glyph, spell, word, written, PICS, HANDS, PEN0, cost, fit, unlike };
 })();
 if (typeof module !== 'undefined') module.exports = Script;

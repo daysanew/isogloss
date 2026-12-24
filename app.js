@@ -102,10 +102,14 @@
   const silent = (s, n) => { const k = s.ids.length - n.form.s.length - n.form.s.filter(x => S.isV(x) && (S.isLong(x) || S.isNas(x))).length; return k > 0 ? ` ${many(k, 'letter')} no longer said.` : ''; };
   const art = (p, pen, extra = '') => `<path d="${p.d}" fill="${pen.nib ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${Math.max(.8, p.lw).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"${extra}/>`;
   const box = (p, body) => `<svg class="ink" viewBox="-3 -5 ${(p.w + 6).toFixed(1)} ${(p.h + 12).toFixed(1)}" width="${(p.w + 6).toFixed(0)}" height="${(p.h + 12).toFixed(0)}" aria-hidden="true">${body}</svg>`;
-  function svgWord(v, c, size) { const p = Script.written(w, v, c, st.g, size); return p ? box(p, art(p, Script.penAt(w, v, st.g))) : ''; }
+  function svgWord(v, c, size, pen = Script.penAt(w, v, st.g)) { const p = Script.written(w, v, c, st.g, size, pen); return p ? box(p, art(p, pen)) : ''; }
   const svgLetter = (glyph, pen, size) => { const p = Script.word([glyph], { ...pen, dir: 'ltr' }, size); return box(p, art(p, pen)); };
-  function svgPage(v, lines, size, W) { // lines of words, laid out in the direction this village writes
-    const pen = Script.penAt(w, v, st.g), words = lines.map(l => l.map(t => Script.written(w, v, t.slot, st.g, size)).filter(Boolean)), gap = size * .7; let out = '', H = 0, n = 0;
+  const WAY = { ltr: 'from left to right', rtl: 'from right to left', down: 'from top to bottom' };
+  function otherWay(v) { // while a village is turning its writing round: the way fewer people write
+    const t = Script.turning(w, v, st.g); if (!t) return null; const pen = Script.penAt(w, v, st.g), old = pen.dir !== t.was; return { pen: { ...pen, dir: old ? t.was : t.now }, say: old ? `Most people here now write ${WAY[t.now]}, but some still write ${WAY[t.was]}:` : `Some people have started writing ${WAY[t.now]}:` };
+  }
+  function svgPage(v, lines, size, W, pen = Script.penAt(w, v, st.g)) { // lines of words, laid out in the direction this village writes
+    const words = lines.map(l => l.map(t => Script.written(w, v, t.slot, st.g, size, pen)).filter(Boolean)), gap = size * .7; let out = '', H = 0, n = 0;
     if (pen.dir === 'down') {
       let tall = 200, cols; for (; ; tall += 30) { cols = []; for (const l of words) { let c = { w: 0, h: 0, at: [] }; for (const p of l) { if (c.h && c.h + p.h > tall) { cols.push(c); c = { w: 0, h: 0, at: [] }; } c.at.push([p, c.h]); c.h += p.h + gap; c.w = Math.max(c.w, p.w); } cols.push(c); } if (cols.reduce((t, c) => t + c.w + gap, 0) <= W || tall > 1400) break; }
       let x = W; for (const c of cols) { x -= c.w; for (const [p, y] of c.at) { out += `<g data-w="${n++}" transform="translate(${(x + (c.w - p.w) / 2).toFixed(1)},${y.toFixed(1)})">${art(p, pen)}</g>`; H = Math.max(H, y + p.h); } x -= gap; }
@@ -160,7 +164,7 @@
     tale() {
       const v = st.v, lines = taleWords(v), can = Script.writes(w, v, st.g); let n = 0;
       return `<h2>The two moons, told in ${place(v)}</h2><p class="gap">Every village tells this story. ${can ? 'Here is how it is written and told in year ' + year(st.g) + '.' : 'No one in ' + place(v) + ' can write in year ' + year(st.g) + ', so it is only told.'} Pick other villages and years to see what becomes of it.</p>
-        ${can ? `<div id="page">${svgPage(v, lines, 21, Math.max(230, Math.min(420, $('panel').clientWidth - 88)))}</div>` : ''}
+        ${can ? `<div id="page">${svgPage(v, lines, 21, Math.max(230, Math.min(420, $('panel').clientWidth - 88)))}</div>${(o => o ? `<p>${o.say}</p><div class="page">${svgPage(v, lines.slice(0, 2), 21, Math.max(230, Math.min(420, $('panel').clientWidth - 88)), o.pen)}</div>` : '')(otherWay(v))}` : ''}
         <div class="row gap"><button class="btn main" id="telltale" type="button">Hear the tale</button><button class="btn" id="hush" type="button">Stop</button></div>
         ${lines.map((l, i) => { n += l.length; return `<div class="line"><button class="words" type="button" data-line="${i}" data-from="${n - l.length}" aria-label="Hear line ${i + 1}">${gloss(l)}</button><p>${Speech.TALE[i].en}</p></div>`; }).join('')}`;
     },
@@ -192,8 +196,8 @@
       const pen = Script.penAt(w, v, st.g), mine = R.letters.filter(l => l.s === e.s), first = R.ep[v][0], c = w.CI[st.c], sp = Script.spell(w, v, c, st.g), n = node(v, c); let L = R.letters[st.letter]; if (!L || L.s !== e.s) L = mine.find(l => l.pic && l.pic === 'fish') || mine.find(l => l.id === sp.ids[0]) || mine[0];
       const stages = []; for (let x = Script.glyph(w, v, L.id, st.g); x; x = x.prev) stages.push(x); stages.reverse(); if (!stages.length) stages.push({ st: L.st, year: L.g });
       const keep = stages.length > 7 ? stages.filter((x, i) => i === 0 || i === stages.length - 1 || Math.floor(i * 6 / stages.length) !== Math.floor((i - 1) * 6 / stages.length)) : stages, two = R.letters.some(l => l.s === 1 && l.g <= st.g);
-      return `<h2>How ${place(v)} writes</h2><p class="gap">${first.kind === 'invent' ? `Someone here invented these letters in year ${year(first.g)}.` : `The village learned its letters from ${place(first.src, first.g)} in year ${year(first.g)}.`} People write ${{ ltr: 'from left to right', rtl: 'from right to left', down: 'from top to bottom' }[pen.dir]}, with ${{ reed: 'a reed', chisel: 'a chisel', brush: 'a brush', quill: 'a quill', hurry: 'a quick, leaning hand' }[pen.name] || 'a reed'}. ${two ? 'There are two separate scripts on the island, invented by people who never met.' : ''}</p>
-        <div id="page"><div class="written" style="margin:0">${svgWord(v, c, 46)}<p>${st.c}</p></div></div>
+      return `<h2>How ${place(v)} writes</h2><p class="gap">${first.kind === 'invent' ? `Someone here invented these letters in year ${year(first.g)}.` : `The village learned its letters from ${place(first.src, first.g)} in year ${year(first.g)}.`} ${Script.turning(w, v, st.g) ? 'Most people' : 'People'} write ${WAY[pen.dir]}, with ${{ reed: 'a reed', chisel: 'a chisel', brush: 'a brush', quill: 'a quill', hurry: 'a quick, leaning hand' }[pen.name] || 'a reed'}. ${two ? 'There are two separate scripts on the island, invented by people who never met.' : ''}</p>
+        <div id="page"><div class="written" style="margin:0">${svgWord(v, c, 46)}<p>${st.c}</p></div></div>${(o => o ? `<p>${o.say}</p><div class="page">${svgWord(v, c, 46, o.pen)}</div>` : '')(otherWay(v))}
         <p>It is spelled ${spelled(sp)} and said <i class="w">${S.ipa(n.form)}</i>. ${sp.since < st.g - 3 ? `The spelling goes back to year ${year(sp.since)}, and nobody has fixed it since.${silent(sp, n)}` : 'It is spelled just as it sounds, because it was written down so recently.'}</p>
         <h3>The letters</h3><div class="abc">${mine.map(l => `<button type="button" data-letter="${l.id}" aria-pressed="${l === L}" aria-label="Letter ${l.p}">${svgLetter(Script.glyph(w, v, l.id, st.g).st, pen, 30)}${l.p}</button>`).join('')}</div>
         <h3>The life of the letter <span class="w">${L.p}</span></h3><p>${L.pic ? L.first ? `It began as a picture of ${L.pic === 'see' ? 'someone looking' : L.pic === 'give' ? 'giving' : L.pic === 'hold' ? 'holding' : L.pic === 'go' ? 'going' : (['moon','sun','sea','sky','night'].includes(L.pic) ? 'the ' : ['water','fire','rain','bread','snow','salt','smoke','blood','wind','sand','honey','milk','two','three','five'].includes(L.pic) ? '' : /^[aeiou]/.test(L.pic) ? 'an ' : 'a ') + L.pic}, because the word for ${Q(L.pic)} in ${place(L.v, L.g)} was ${W(L.word)}, and that starts with the sound.` : `It began as a picture for ${Q(L.pic)}, which was ${W(L.word)} in ${place(L.v, L.g)}. No drawable word began with the sound, so one that had it inside had to do.` : `It is the letter for <i class="w">${R.letters[L.from].p}</i> with a mark added, because the two sounds are close. That is also how G was made from C.`}</p>
@@ -292,7 +296,7 @@
     const grow = () => { if (me !== open.turn) return; const t = performance.now(); let x; do x = life.next(); while (!x.done && performance.now() - t < 40); if (x.done) { ready(x.value); return; } q.textContent = 'Year ' + year(x.value); setTimeout(grow, 0); };
     const ready = made => {
       w = Song.add(Script.add(made)); view.z = 1; view.x = view.y = undefined; $('stage').classList.remove('big'); st.letter = st.inf = -1; geo = Atlas.build(w); snaps = Array(LAST / PER + 1); puzzle = null; newPuzzle.used = null;
-      Object.assign(st, { seed, g: LAST, v: -1, walk: null, focus: null, lang: -1, picking: false, hover: -1 }, then); $('seed').value = seed;
+      Object.assign(st, { seed, g: LAST, v: -1, walk: null, focus: null, lang: -1, picking: false, hover: -1 }, then); $('seed').value = seed; $('todig').href = 'dig.html?island=' + seed;
       if (st.v < 0) { const s = snap(LAST / PER); let best = -1, bs = -1; for (const v of w.vs) { const n = node(v.i, w.CI[st.c], LAST), k = World.chain(n).length + (origin(n).t === 'root' && !origin(n).fam ? 6 : 0) + (s.groups.indexOf(seatOf(s, v.i)) < 3 ? 2 : 0) - Math.abs(World.chain(n).length - 9); if (k > bs) { bs = k; best = v.i; } } st.v = best; }
       readColours(); bars(); show(true); paint(); q.remove(); warm();
     }; setTimeout(grow, 30);
@@ -363,5 +367,6 @@
 
   const hot = window.claude && window.claude.hot, boot = d => { d = d || {}; if (C.includes(d.c)) st.c = d.c; $('concept').value = st.c; open(Number.isInteger(d.seed) ? d.seed : st.seed, Number.isInteger(d.g) ? { g: d.g, v: d.v } : {}); };
   if (hot && hot.snapshot) hot.snapshot(() => ({ seed: st.seed, g: st.g, v: st.v, c: st.c }));
-  if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+  const asked = parseInt(new URLSearchParams(location.search).get('island'), 10); // the Dig links back to one island
+  if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || (asked >= 0 ? { seed: asked } : null));
 }

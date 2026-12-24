@@ -1,6 +1,7 @@
 // Whole sentences, put together the way each village puts them together.
 'use strict';
 const Speech = (() => {
+  const World_ = typeof World !== 'undefined' ? World : require('./world.js');
   const past = (s, v, o, x) => ({ s, v, o, past: true, ...x }), now = (s, v, o, x) => ({ s, v, o, ...x }), one = c => ({ c }), all = c => ({ c, many: true });
   const TALE = [
     { en: 'A child saw the moon in the river.', say: [past(one('child'), 'see', one('moon'), { at: one('river') })] },
@@ -13,9 +14,9 @@ const Speech = (() => {
   ];
   // A sentence as a list of { slot, form, gloss }
   function build(w, v, g, x) {
-    const I = c => w.CI[c], svo = World.orderAt(w, v, g) === 'svo', form = c => World.at(w, v, c, g).form;
+    const I = c => w.CI[c], svo = World_.orderAt(w, v, g) === 'svo', form = c => World_.at(w, v, c, g).form;
     const word = (slot, base, mark) => ({ slot, form: form(slot), gloss: base + (mark && form(slot) !== form(I(base)) ? ', ' + mark : '') });
-    const noun = (n, obj) => { const i = I(n.c), many = n.many && w.SLOT.pl[i], acc = obj && !n.many && w.SLOT.acc[i], head = many ? word(many, n.c, 'many') : acc ? word(acc, n.c, 'object') : word(i, n.c), out = [head]; for (const m of [n.adj, n.num]) if (m) World.modFirst(w, v, g) ? out.unshift(word(I(m), m)) : out.push(word(I(m), m)); return out; };
+    const noun = (n, obj) => { const i = I(n.c), many = n.many && w.SLOT.pl[i], acc = obj && !n.many && w.SLOT.acc[i], head = many ? word(many, n.c, 'many') : acc ? word(acc, n.c, 'object') : word(i, n.c), out = [head]; for (const m of [n.adj, n.num]) if (m) World_.modFirst(w, v, g) ? out.unshift(word(I(m), m)) : out.push(word(I(m), m)); return out; };
     const S = x.s ? noun(x.s) : [], O = x.o ? noun(x.o, true) : [], where = x.at ? (svo ? [word(I('in'), 'in'), ...noun(x.at)] : [...noun(x.at), word(I('in'), 'in')]) : [], N = x.not ? [word(I('not'), 'not')] : [], V = [x.past ? word(w.SLOT.pst[I(x.v)], x.v, 'past') : word(I(x.v), x.v)];
     return svo ? [...S, ...N, ...V, ...O, ...where] : [...S, ...where, ...O, ...N, ...V];
   }
@@ -24,3 +25,4 @@ const Speech = (() => {
   function english(x) { const n = q => 'the ' + (q.many ? plural(q.c) : q.c), v = x.not ? (x.past ? 'did not ' : x.s.many ? 'do not ' : 'does not ') + x.v : x.past ? VB[x.v][1] : x.s.many ? x.v : VB[x.v][0], t = n(x.s) + ' ' + v + (x.o ? ' ' + n(x.o) : '') + '.'; return t[0].toUpperCase() + t.slice(1); }
   return { TALE, build, english, plural };
 })();
+if (typeof module !== 'undefined') module.exports = Speech;
